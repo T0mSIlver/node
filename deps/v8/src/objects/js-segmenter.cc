@@ -95,8 +95,11 @@ MaybeDirectHandle<JSSegmenter> JSSegmenter::New(
       break;
   }
 
-  DCHECK(U_SUCCESS(status));
-  DCHECK_NOT_NULL(icu_break_iterator.get());
+  // Error handling for icu_break_iterator. Creation fails at runtime when
+  // the break iterator data is not present in the ICU data bundle.
+  if (U_FAILURE(status) || icu_break_iterator == nullptr) {
+    THROW_NEW_ERROR(isolate, NewRangeError(MessageTemplate::kIcuError));
+  }
 
   DirectHandle<Managed<icu::BreakIterator>> managed_break_iterator =
       Managed<icu::BreakIterator>::From(isolate, 0,
